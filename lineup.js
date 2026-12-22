@@ -18,6 +18,7 @@ export async function boot(force){
   }
   // The music is fetched from the page's own folder every time (not kept in IndexedDB): Safari can fail to read a stored file back when exporting.
   window.__bgAudioUrl = 'lineup/audio.wav';
+  window.__movChunk = 50; window.__movPreset = 'veryfast';       // smaller parts and a faster encoder setting: Safari encodes on the page itself and must not run out of memory or look frozen
   try { const db = await idbOpen(); await idbReq(db.transaction('files', 'readwrite').objectStore('files').delete('bgaudio')); db.close(); } catch (e) {}
 }
 
@@ -35,15 +36,16 @@ export function ui(){
     A.layers.filter(L => typeof L.txt === 'string').forEach(L => {
       const row = document.createElement('label'), ta = document.createElement('textarea'); let t;
       row.innerHTML = `<span>${LABELS[L.name] || L.name}</span>`; ta.value = L.txt; ta.rows = Math.max(2, L.txt.split('\n').length); ta.spellcheck = false;
-      ta.addEventListener('input', () => { clearTimeout(t); t = setTimeout(async () => { await A.setLayerText(L, ta.value); A.saveLayers(); }, 250); });
-      row.append(ta); rows.append(row);
+      const fit = () => { ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 2 + 'px'; };
+      ta.addEventListener('input', () => { fit(); clearTimeout(t); t = setTimeout(async () => { await A.setLayerText(L, ta.value); A.saveLayers(); }, 250); });
+      row.append(ta); rows.append(row); fit();
     });
     const T = +(JSON.parse(localStorage.getItem(LS + 'emptylen') || '0')) || 22.8; seek.max = T; A.seek(Math.min(20, T)); seek.value = A.tlNow;
     panel.classList.add('ready');
   })();
   seek.oninput = () => A.seek(+seek.value);
   play.onclick = () => $('tlPlayBtn').click();
-  (function tick(){ if (document.activeElement !== seek) seek.value = A.tlNow || 0; play.textContent = $('tlPlayBtn').textContent === '▶' ? '▶ Play' : '❚❚ Pause'; exp.disabled = $('eMov').disabled; requestAnimationFrame(tick); })();
+  (function tick(){ if (document.activeElement !== seek) seek.value = A.tlNow || 0; play.textContent = $('tlPlayBtn').textContent === '▶' ? '▶ Play' : '❚❚ Pause'; exp.disabled = $('eMov').disabled; document.body.classList.toggle('exporting', $('eMov').disabled); requestAnimationFrame(tick); })();
   exp.onclick = () => { if ($('tlPlayBtn').textContent !== '▶') $('tlPlayBtn').click(); $('xMov').click(); };
   new MutationObserver(() => { note.textContent = $('status').textContent; }).observe($('status'), {childList: true, characterData: true, subtree: true});
   $('luReset').onclick = async () => { if (!confirm('Put the original words back?')) return; await boot(true); location.reload(); };

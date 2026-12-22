@@ -3505,7 +3505,7 @@ $('eMov').onclick = async () => {
     await ff.writeFile('black.png', new Uint8Array(await (await new Promise(r => bc.toBlob(r, 'image/png'))).arrayBuffer()));
     const codecArgs = codec === 'prores'
       ? ['-c:v', 'prores_ks', '-profile:v', alpha ? '4444' : '3', '-pix_fmt', alpha ? 'yuva444p10le' : 'yuv422p10le', '-vendor', 'apl0']
-      : ['-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', testQ ? '30' : '8', '-preset', testQ ? 'ultrafast' : 'medium', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709'];
+      : ['-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-crf', testQ ? '30' : '8', '-preset', testQ ? 'ultrafast' : (window.__movPreset || 'medium'), '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709'];
     // Frames are rendered and encoded in chunks (then deleted), so memory stays small however long the video is; the chunks are joined at the end.
     const CH = window.__movChunk || 150, parts = []; let chunk = [], done = 0, warm = 0;
     const flush = async () => {
