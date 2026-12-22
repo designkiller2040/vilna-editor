@@ -3582,7 +3582,7 @@ $('eMov').onclick = async () => {
     for (const n of [...parts, 'out.mp4', 'out.mov', 'outa.mov', 'black.png', 'list.txt', 'concat.txt']) await ff.deleteFile(n).catch(() => {});
     download(new Blob([data], {type: asMp4 ? 'video/mp4' : 'video/quicktime'}), (asMp4 ? 'logo-3d' : 'logo-3d') + (testQ ? '-TEST' : '') + (asMp4 ? '.mp4' : '.mov'));
     setStatus(`${asMp4 ? 'MP4' : 'MOV'} saved · whole video · ${W}×${H} · ${tlTotal().toFixed(1)} s · ${nFrames} animated frames at ${fps} fps · ${(data.length / 1048576).toFixed(1)} MB · ${codec === 'prores' ? 'ProRes 422 HQ' : 'H.264'}`);
-  } catch (err){ console.error(err); setStatus(kind + ' export failed: ' + ((err && err.message) || String(err))); }
+  } catch (err){ console.error(err); setStatus(kind + ' export failed: ' + (err && err.name && err.name !== 'Error' ? err.name + ' - ' : '') + ((err && err.message) || String(err))); }
   finally { movBusy = false; btn.disabled = false; allBtn.disabled = false; }
 };
 
@@ -3834,7 +3834,7 @@ async function mediaBlob(c){                        // from the browser's store,
   bgSegs.forEach(s => { if (s.kind === 'image') bgImage(s); }); renderBgTrack();
   try { const ra = await idb.get('bgaudio'); if (ra && ra.blob) setAudio(new File([ra.blob], ra.name || 'audio', {type: ra.type || ra.blob.type}), true); } catch (e) {}
   if (!aud){ try {                                                   // the browser could not keep it (Safari, big file): the copy on disk brings the music back
-    const r = await fetch('/api/media/bgaudio'); if (r.ok){ const b = await r.blob(), tr = JSON.parse(lsGet(LS + '.audTrim') || 'null'); const nm = (tr && tr.name) || 'audio.wav', hd = new Uint8Array(await b.slice(0, 12).arrayBuffer()), tx = String.fromCharCode(...hd), ext = (nm.split('.').pop() || '').toLowerCase();
+    const r = await fetch(window.__bgAudioUrl || '/api/media/bgaudio'); if (r.ok){ const b = await r.blob(), tr = JSON.parse(lsGet(LS + '.audTrim') || 'null'); const nm = (tr && tr.name) || 'audio.wav', hd = new Uint8Array(await b.slice(0, 12).arrayBuffer()), tx = String.fromCharCode(...hd), ext = (nm.split('.').pop() || '').toLowerCase();
       const mime = tx.startsWith('RIFF') && tx.includes('WAVE') ? 'audio/wav' : tx.startsWith('ID3') || (hd[0] === 255 && (hd[1] & 224) === 224) ? 'audio/mpeg' : tx.slice(4, 8) === 'ftyp' ? 'audio/mp4' : tx.startsWith('OggS') ? 'audio/ogg' : tx.startsWith('fLaC') ? 'audio/flac' : ({mp3: 'audio/mpeg', wav: 'audio/wav', m4a: 'audio/mp4', aac: 'audio/aac', ogg: 'audio/ogg'})[ext] || 'audio/mpeg';   // the server sends no type; Safari will not play a blob without a right one
       setAudio(new File([b.slice(0, b.size, mime)], nm, {type: mime}), true); }
   } catch (e) {} }

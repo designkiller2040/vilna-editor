@@ -16,13 +16,9 @@ export async function boot(force){
     Object.entries(p.keys).forEach(([k, v]) => localStorage.setItem(k, v));
     localStorage.setItem(MARK, String(p.built));
   }
-  const db = await idbOpen(), tx = () => db.transaction('files', 'readwrite').objectStore('files');
-  const have = await idbReq(db.transaction('files').objectStore('files').get('bgaudio')).catch(() => null);
-  if (!keep || !have || !have.blob){
-    const b = await (await fetch('lineup/audio.wav')).blob(), name = (JSON.parse(p.keys[LS + 'audTrim'] || '{}').name) || 'audio.wav';
-    await idbReq(tx().put({blob: b.slice(0, b.size, 'audio/wav'), name, type: 'audio/wav'}, 'bgaudio'));
-  }
-  db.close();
+  // The music is fetched from the page's own folder every time (not kept in IndexedDB): Safari can fail to read a stored file back when exporting.
+  window.__bgAudioUrl = 'lineup/audio.wav';
+  try { const db = await idbOpen(); await idbReq(db.transaction('files', 'readwrite').objectStore('files').delete('bgaudio')); db.close(); } catch (e) {}
 }
 
 /* runs AFTER studio.js has built the page */
