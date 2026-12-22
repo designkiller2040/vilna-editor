@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3D Studio</title>
+<link rel="stylesheet" href="studio.css">
+</head>
+<body data-screen="start">
+<script>if(/[?&]lineup/.test(location.search))document.documentElement.classList.add("lineup")</script>
+<div class="app">
+<div id="lib">
+<div id="libHome">
+  <h3>Add 3d object</h3>
+  <div id="slots"></div>
+  <button id="createBtn">Create</button>
+  <div class="cap">SVG&nbsp; PNG &nbsp;&gt;&nbsp; 3d object</div>
+  <input type="file" id="file" accept="image/*" multiple hidden>
+</div>
+<div id="shape" hidden>
+  <button id="shapeBack">‹ Add 3d object</button>
+  <h3 id="shapeTitle">Set up 3d shape</h3>
+  <div class="srow"><label>Bass effect</label><div class="sl" title="How strongly THIS 3D logo takes the bass distortion, zoom and texture on the beat. 0 = none, 100 = as set, up to double"><input type="range" id="shBass" min="0" max="200" step="5" value="100" data-nosave="1"><output></output></div></div>
+  <p id="fxNote" hidden>Premade element. Drag the frame around it on the video to resize it.</p>
+  <div id="svgOnly">
+  <div id="shapeSrc"><img alt="Original picture"></div>
+  <label class="pill"><span>Remove bg</span><input type="checkbox" class="sw" id="rmbg" checked></label>
+  <div id="bgOpts">
+<div class="srow stack rev"><label>Bg tolerance</label><div class="sl"><input type="range" id="tol" min="5" max="120" step="1" value="45"><output></output></div></div>
+    <label class="pill invert"><span>Invert shape</span><input type="checkbox" id="invert"><b>⟳</b></label>
+  </div>
+  <h4>set up 3d shape</h4>
+<div class="srow"><label>Depth</label><div class="sl"><input type="range" id="depth" min="2" max="80" step="1" value="18"><output></output></div></div>
+<div class="srow"><label>Bevel</label><div class="sl"><input type="range" id="bevel" min="0" max="12" step=".5" value="2"><output></output></div></div>
+<div class="srow"><label>Smoothing</label><div class="sl"><input type="range" id="smooth" min="0" max="4" step="1" value="1"><output></output></div></div>
+<div class="srow"><label>Detail</label><div class="sl"><input type="range" id="res" min="150" max="800" step="50" value="400"><output></output></div></div>
+  <h4>Material</h4>
+  <div id="mats"></div>
+  <div id="texOpts" style="display:none">
+    <div class="row" id="texUpRow" style="display:none"><label>Image</label><button class="ghost" id="texUp" style="margin:0;width:auto;padding:6px 10px">Choose file</button></div>
+<div class="srow"><label>Pattern scale</label><div class="sl"><input type="range" id="texScale" min="3" max="100" step="1" value="25"><output></output></div></div>
+<div class="srow"><label>Pattern strength</label><div class="sl"><input type="range" id="texStr" min="0" max="100" step="1" value="70"><output></output></div></div>
+  </div>
+  <input type="file" id="texFile" accept="image/*" hidden>
+  <div hidden>
+    <select id="mat"><option value="plastic">Glossy plastic</option><option value="shiny">Shining metal</option><option value="chrome">Mirror chrome</option><option value="metal">Brushed metal</option><option value="matte">Matte</option><option value="gold">Gold</option><option value="glitterGold">Glitter gold</option><option value="glitterSilver">Glitter silver</option><option value="glitterRed">Glitter red</option><option value="ice">Frosted ice</option><option value="velvetRed">Velvet red</option><option value="velvetGreen">Velvet emerald</option><option value="candy">Candy red</option><option value="candyCane">Candy cane</option></select>
+    <select id="tex"><option value="none">None</option><option value="brushed">Brushed metal</option><option value="hammered">Hammered metal</option><option value="carbon">Carbon fibre</option><option value="wood">Wood</option><option value="marble">Marble</option><option value="concrete">Concrete</option><option value="leather">Leather</option><option value="fabric">Fabric</option><option value="glitter">Glitter</option><option value="frost">Frost</option><option value="velvet">Velvet</option><option value="candycane">Candy cane stripes</option><option value="custom">Custom image…</option></select>
+    <input type="checkbox" id="texOwn">
+  </div>
+  </div>
+  <h4>Blend mode</h4>
+  <div class="srow blend"><label>Blend</label><select id="blend3d"><option value="normal">Normal</option><option value="multiply">Multiply</option><option value="screen">Screen</option><option value="overlay">Overlay</option><option value="soft-light">Soft light</option><option value="hard-light">Hard light</option><option value="darken">Darken</option><option value="lighten">Lighten</option><option value="color-dodge">Color dodge</option><option value="color-burn">Color burn</option><option value="difference">Difference</option><option value="exclusion">Exclusion</option><option value="luminosity">Luminosity</option></select></div>
+  <label class="pill" title="Show this 3D object at the same time as the others, in front of them. It gets its own row on the timeline"><span>Layer over other 3D objects</span><input type="checkbox" class="sw" id="logoLayer" data-nosave="1"></label>
+  <label class="pill" title="This logo sits underneath your picture / text tiles (still above the background)"><span>Behind the pictures</span><input type="checkbox" class="sw" id="logoBack" data-nosave="1"></label>
+  <label class="pill plain" title="Rough, grainy edges like Figma's Texture effect"><span>Texture</span><input type="checkbox" class="sw" id="shTex" data-nosave="1"></label>
+  <div id="shTexBox" hidden>
+    <div class="srow"><label>Size X</label><div class="sl"><input type="range" id="shTexX" min="1" max="24" step="1" value="3" data-nosave="1"><output></output></div></div>
+    <div class="srow"><label>Size Y</label><div class="sl"><input type="range" id="shTexY" min="1" max="24" step="1" value="3" data-nosave="1"><output></output></div></div>
+    <div class="srow"><label>Radius</label><div class="sl"><input type="range" id="shTexR" min="0" max="40" step="1" value="7" data-nosave="1"><output></output></div></div>
+    <label class="pill plain"><span>Live (moving grain)</span><input type="checkbox" class="sw" id="shTexLive" data-nosave="1" checked></label>
+  </div>
+  <h4>Lighting</h4>
+  <div id="lights"></div>
+  <p id="lightName"></p>
+  <button id="moreLights">More lights</button>
+  <div id="lights2" hidden></div>
+<div class="srow"><label>Amount</label><div class="sl"><input type="range" id="amt" min="0" max="100" step="1" value="37" data-nosave="1"><output></output></div></div>
+  <div class="srow pad"><label>Angle</label><div id="pad" title="Press and drag to move the light"><i></i><span>press and drag</span></div></div>
+<div class="srow"><label>Reflect<br>bg color</label><div class="sl"><input type="range" id="bgRefl" min="0" max="100" step="1" value="100"><output></output></div></div>
+<div class="srow"><label>Exposure</label><div class="sl"><input type="range" id="exposure" min="0" max="100" step="1" value="50"><output></output></div></div>
+  <label class="pill plain"><span>Animated Light strokes</span><input type="checkbox" class="sw" id="sweep" checked></label>
+  <span hidden><input type="range" id="envTint" min="0" max="100" value="45"><output></output></span>
+  <input type="color" id="rimC" value="#88aaff" hidden><input type="number" id="rimI" value="1.2" hidden><input type="text" id="lightPreset" value="" hidden>
+  <h4>Animation</h4>
+  <div class="srow sel"><label>Motion</label><select id="anim"><option value="spin">Spin</option><option value="swing">Swing</option><option value="float">Float</option><option value="pulse">Pulse</option><option value="none">None</option></select></div>
+  <div class="srow"><label>Speed</label><div class="sl"><input type="range" id="animSpeed" min="0.1" max="4" step="0.1" value="1"><output></output></div></div>
+  <div class="srow sel"><label>Easing</label><select id="ease"><option value="inout">Ease in-out</option><option value="in">Ease in</option><option value="out">Ease out</option><option value="linear">Linear</option><option value="back">Back (overshoot)</option><option value="bounce">Bounce</option><option value="elastic">Elastic</option></select></div>
+  <div class="srow"><label>Pause</label><div class="sl"><input type="range" id="animPause" min="0" max="10" step="0.1" value="0"><output></output></div></div>
+  <label class="pill plain" title="Pose the logo at different moments on the timeline - it animates smoothly between the poses"><span>Shots (poses on the timeline)</span><input type="checkbox" class="sw" id="shotsOn" data-nosave="1"></label>
+  <div id="shotsBox" hidden>
+    <p class="note">Move the playhead, then drag / resize the logo on the canvas (or use Turn / Tilt) - a shot is saved at that moment. The logo glides between shots. The Motion above still works on top.</p>
+    <div class="srow"><label>Spin</label><div class="sl"><input type="range" id="shotRy" min="-1440" max="1440" step="5" value="0" data-nosave="1"><output></output></div></div>
+    <div class="srow"><label>Tilt</label><div class="sl"><input type="range" id="shotRx" min="-90" max="90" step="1" value="0" data-nosave="1"><output></output></div></div>
+    <div class="srow"><label>Roll</label><div class="sl"><input type="range" id="shotRz" min="-180" max="180" step="1" value="0" data-nosave="1"><output></output></div></div>
+    <p class="note">Spin: 360° = one full turn (up to 4 turns each way). Set it on the first and the last shot and it spins in between.</p>
+    <div class="srow"><label>Material</label><div class="sl"><select id="shotMat" data-nosave="1"></select></div></div>
+    <p class="note">Pick a different material on a later shot and the look melts from one into the other, with a flash of reflection.</p>
+    <button id="shotAdd" class="mini">+ Shot at playhead</button>
+    <div id="shotList" class="plist"></div>
+  </div>
+  <h4>Holds</h4>
+  <p class="note">A hold freezes the animation for a few seconds at the playhead, then it carries on.</p>
+  <div class="srow"><label>Hold for</label><div class="sl"><input type="range" id="holdLen" min="0.2" max="6" step="0.1" value="1" data-nosave="1"><output></output></div></div>
+  <button id="holdAdd" class="mini">+ Hold at playhead</button>
+  <div id="holdList" class="plist"></div>
+  <button id="removeEl">Remove this element</button>
+</div>
+<div id="ctx" hidden>
+  <h3 id="ctxTitle"></h3>
+  <p id="ctxSub"></p>
+  <div id="ctxClip">
+    <button class="ctxbtn" id="ctxText"><i>T</i>Add Text</button>
+    <form id="ctxForm" hidden>
+      <input id="ctxValue" data-nosave="1" maxlength="40" placeholder="Your text" autocomplete="off">
+      <input type="color" id="ctxColor" data-nosave="1" value="#ffffff" title="Text colour">
+      <button type="submit">Add</button>
+      <button type="button" id="ctxTextUp">Upload SVG lettering instead</button>
+    </form>
+    <button class="ctxbtn" id="ctxImage"><i>▣</i>Add Image</button>
+    <button class="ctxbtn" id="ctx3d"><i>✦</i>Add 3D object</button>
+    <div class="srow clen" id="ctxLenRow"><label>Length, s</label><input type="number" id="ctxLen" min="0.5" max="600" step="0.5" data-nosave="1"><button type="button" id="ctxLenOne" title="Set this clip">This clip</button><button type="button" id="ctxLenAll" title="Set every clip to this length">All clips</button></div>
+    <div id="ctxFit">
+      <div class="srow"><label>Size</label><div class="sl"><input type="range" id="ctxFitS" min="10" max="200" value="100" data-nosave="1"><output></output></div></div>
+      <div class="srow"><label>Left / right</label><div class="sl"><input type="range" id="ctxFitX" min="-100" max="100" value="0" data-nosave="1"><output></output></div></div>
+      <div class="srow"><label>Up / down</label><div class="sl"><input type="range" id="ctxFitY" min="-100" max="100" value="0" data-nosave="1"><output></output></div></div>
+      <div class="srow blend"><label>Blend mode</label><select id="ctxClipBlend" data-nosave="1"><option value="normal">Normal</option><option value="multiply">Multiply</option><option value="screen">Screen</option><option value="overlay">Overlay</option><option value="soft-light">Soft light</option><option value="hard-light">Hard light</option><option value="darken">Darken</option><option value="lighten">Lighten</option><option value="color-dodge">Color dodge</option><option value="color-burn">Color burn</option><option value="difference">Difference</option><option value="luminosity">Luminosity</option></select></div>
+      <button type="button" class="ctxbtn" id="ctxFitReset" style="font-size:12px">Fill the frame</button>
+    </div>
+    <button class="ctxdel" id="ctxClipDel">Remove this clip</button>
+  </div>
+  <div id="ctxLayer" hidden>
+<div id="ctxTextBox" hidden><label style="display:block;margin:6px 0 4px">Text</label><textarea id="ctxText" rows="7" style="width:100%;box-sizing:border-box;font:13px/1.3 Helvetica,Arial,sans-serif;background:#1b1d22;color:#fff;border:1px solid #333;border-radius:8px;padding:8px"></textarea><p class="note">One line per row. {small words} make them smaller, an empty line is a gap.</p></div>
+<div class="srow"><label>Size</label><div class="sl"><input type="range" id="ctxSize" min="5" max="800" value="60" data-nosave="1"><output></output></div></div>
+<div class="srow"><label>Opacity</label><div class="sl"><input type="range" id="ctxOp" min="0" max="100" value="100" data-nosave="1"><output></output></div></div>
+<div class="srow"><label>Bass effect</label><div class="sl" title="How strongly this picture / text takes the whole bass effect (distortion, zoom and texture on the beat) set in the effects. 0 = none, 100 = as set, up to double"><input type="range" id="ctxBass" min="0" max="200" step="5" value="100" data-nosave="1"><output></output></div></div>
+<div class="srow" style="flex-wrap:wrap"><label>Beats</label><span id="ctxBeatsNote" class="note" style="margin:0 0 4px">Answers every beat.</span><button class="mini" id="ctxBeatsPick" title="First click bass bar(s) on the Bass hits row, then press this: this element reacts only on those beats">Only on the picked beats</button> <button class="mini" id="ctxBeatsAll">Every beat</button></div>
+<div class="srow"><label>Blur</label><div class="sl"><input type="range" id="ctxBlur" min="0" max="100" value="0" data-nosave="1"><output></output></div></div>
+    <label class="pill plain" title="Set how it looks at one moment, and again at another - it glides in between"><span>Keyframes</span><input type="checkbox" class="sw" id="ctxShotsOn" data-nosave="1"></label>
+    <div id="ctxShotsBox" hidden>
+      <p class="note">Move the playhead, then drag / resize it on the canvas (or change Size / Opacity) - a keyframe is saved at that moment. It glides between keyframes.</p>
+      <button id="ctxShotAdd" class="mini">+ Keyframe at playhead</button>
+      <div id="ctxShotList" class="plist"></div>
+    </div>
+    <label class="pill plain" title="This picture / text never gets the grain, not even from the global Texture or the bass"><span>No texture at all</span><input type="checkbox" class="sw" id="ctxNoTex" data-nosave="1"></label>
+    <label class="pill plain" title="Rough, grainy edges like Figma's Texture effect"><span>Texture</span><input type="checkbox" class="sw" id="ctxTex" data-nosave="1"></label>
+    <div id="ctxTexBox" hidden>
+      <div class="srow"><label>Size X</label><div class="sl"><input type="range" id="ctxTexX" min="1" max="24" step="1" value="3" data-nosave="1"><output></output></div></div>
+      <div class="srow"><label>Size Y</label><div class="sl"><input type="range" id="ctxTexY" min="1" max="24" step="1" value="3" data-nosave="1"><output></output></div></div>
+      <div class="srow"><label>Radius</label><div class="sl"><input type="range" id="ctxTexR" min="0" max="40" step="1" value="7" data-nosave="1"><output></output></div></div>
+      <label class="pill plain"><span>Live (moving grain)</span><input type="checkbox" class="sw" id="ctxTexLive" data-nosave="1" checked></label>
+    </div>
+    <div class="srow blend"><label>Blend mode</label><select id="ctxBlend" data-nosave="1"><option value="normal">Normal</option><option value="multiply">Multiply</option><option value="screen">Screen</option><option value="overlay">Overlay</option><option value="soft-light">Soft light</option><option value="hard-light">Hard light</option><option value="darken">Darken</option><option value="lighten">Lighten</option><option value="color-dodge">Color dodge</option><option value="color-burn">Color burn</option><option value="difference">Difference</option><option value="luminosity">Luminosity</option></select></div>
+    <label class="pill plain"><span>Blink</span><input type="checkbox" class="sw" id="ctxBlink" data-nosave="1"></label>
+    <div id="ctxBlinkBox" hidden><div class="srow"><label>Blink BPM</label><div class="sl" title="How fast this text blinks: one beat = on, then off"><input type="range" id="ctxBpm" min="5" max="240" step="1" value="120" data-nosave="1"><output></output></div></div><button class="mini" id="ctxBpmOff" style="margin:4px 0 8px" title="Back to blinking only during the 3D spin">Blink with the 3D spin instead</button></div>
+    <button class="ctxbtn" id="ctxSwap"><i>⇄</i>Replace file</button>
+    <button class="ctxdel" id="ctxLayerDel">Remove</button>
+  </div>
+  <div id="ctxAudio" hidden>
+    <button class="ctxbtn" id="ctxMusic"><i>♪</i>Replace music</button>
+    <button class="ctxdel" id="ctxAudioDel">Remove music</button>
+  </div>
+  <input type="file" id="ctxImgFile" accept="image/*" multiple hidden>
+  <input type="file" id="ctxSwapFile" accept="image/*" hidden>
+</div>
+<div id="ask" hidden><div role="dialog" aria-labelledby="askTitle">
+  <h3 id="askTitle">Save the project?</h3>
+  <p id="askText">Your project is saved first, then the page reloads.</p>
+  <button id="askSave">Save and reload</button>
+  <button id="askCancel">Cancel</button>
+</div></div>
+<div id="home" hidden>
+  <h4>Ratio</h4>
+  <div class="hratio">
+    <button class="ropt" data-r="1:1"><i></i><span>Squared</span></button>
+    <button class="ropt" data-r="9:16"><i></i><span>Reel</span></button>
+    <button class="ropt" data-r="16:9"><i></i><span>Movie</span></button>
+    <button class="ropt" data-r="21:9"><i></i><span>Ultra<br>movie</span></button>
+  </div>
+  <h4>Add more</h4>
+  <div class="tiles">
+<button class="tile" id="hFx" style="grid-area:1/1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="3"/><circle cx="12" cy="12" r="4.5"/><path d="M5 19 19 5"/></svg><b>Apply effect</b></button>
+<button class="tile" id="h3d" style="grid-area:2/1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6.5 9 4h9v10l-3 2.5"/><rect x="5" y="6.5" width="10" height="10" rx="1.5"/><path d="M19.5 11h1.5M9 20.5h3"/></svg><b>Add 3D</b><em>✓</em></button>
+<button class="tile" id="hText" style="grid-area:2/2"><span class="aa">A<small>A</small></span><b>Add Text</b></button>
+<button class="tile" id="hVideo" style="grid-area:3/2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="14" height="11" rx="2"/><path d="m17 9 4-2v7l-4-2M8 20h5M10.5 16v4"/></svg><b>Add Video</b></button>
+<button class="tile" id="hImage" style="grid-area:3/3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="8.5" cy="10" r="1.4"/><path d="m5 17 5-4.5 3 2.5 3-3 3.5 3.5"/></svg><b>Add Image</b></button>
+<button class="tile" id="hMusic" style="grid-area:4/2"><b>Add<br>Music</b></button>
+  </div>
+  <input id="projName" placeholder="Name this project" maxlength="50" data-nosave="1" autocomplete="off" title="The name this project gets in My projects">
+  <button id="newProject">Save &amp; start a new project</button>
+  <button id="dupProject" title="Keep the original in My projects and keep working on a copy">Copy this project</button>
+  <button id="myProjects">My projects</button>
+</div>
+<div id="common">
+  <button class="fxback" id="fxBack">‹ Back</button>
+  <div class="fxcard"><h3>Noise effect</h3>
+<div class="srow"><label>Amount</label><div class="sl"><input type="range" id="noiseAmt" min="0" max="60" step="1" value="10"><output></output></div></div>
+<div class="srow"><label>Grain size</label><div class="sl"><input type="range" id="noiseSize" min="1" max="8" step="0.5" value="1.5"><output></output></div></div>
+<div class="srow" title="How fast the grain flickers (100 % = the old speed)"><label>Speed</label><div class="sl"><input type="range" id="noiseSpeed" min="10" max="100" step="5" value="60"><output></output></div></div>
+  </div>
+  <div class="fxcard"><h3>Bass distortion</h3>
+    <p class="sub" style="margin:0 0 8px;font-size:11px;opacity:.6">Every hit squashes and stretches the 3D logos (and swells the Texture). Set the hits as dots on the timeline - click the "Bass hits" row, or add one at the playhead.</p>
+    <label class="pill plain"><span>Bass distortion on</span><input type="checkbox" class="sw" id="bxOn" data-nosave="1"></label>
+    <div class="srow"><label>Zoom</label><div class="sl"><input type="range" id="bxZoom" min="0" max="40" step="1" value="16" data-nosave="1"><output></output></div></div>
+    <div class="srow"><label>Distortion</label><div class="sl"><input type="range" id="bxDist" min="0" max="40" step="1" value="25" data-nosave="1"><output></output></div></div>
+    <div class="srow" title="Left: a sharp snap. Right: a soft swell that eases out slowly"><label>Smoothness</label><div class="sl"><input type="range" id="bxSmooth" min="0" max="100" step="1" value="52" data-nosave="1"><output></output></div></div>
+    <h4 style="margin:12px 0 4px">Texture on the beat</h4>
+    <p class="sub" style="margin:0 0 6px;font-size:11px;opacity:.6">While a bass bar is hitting, the Texture glides from its normal settings (the Texture card below) to these - its own power for the beat.</p>
+    <label class="pill plain"><span>Texture changes on the beat</span><input type="checkbox" class="sw" id="bxTexOn" data-nosave="1" checked></label>
+    <div class="srow"><label>Beat Size X</label><div class="sl"><input type="range" id="bxTexX" min="1" max="24" step="1" value="8" data-nosave="1"><output></output></div></div>
+    <div class="srow"><label>Beat Size Y</label><div class="sl"><input type="range" id="bxTexY" min="1" max="24" step="1" value="8" data-nosave="1"><output></output></div></div>
+    <div class="srow"><label>Beat Radius</label><div class="sl"><input type="range" id="bxTexR" min="0" max="60" step="1" value="24" data-nosave="1"><output></output></div></div>
+    <button class="fxbtn" id="bxSelAll" title="Pick every bar, then drag one of them to move them all (Shift+click picks one by one; Delete removes the picked ones)">Select all hits</button>
+    <button class="fxbtn" id="bxAdd">+ Hit at playhead</button>
+    <button class="fxbtn" id="bxDirH" title="Click a bass bar first: it will stretch sideways">Picked: sideways ↔</button>
+    <button class="fxbtn" id="bxDirV" title="Click a bass bar first: it will stretch up / down">Picked: up / down ↕</button>
+    <button class="fxbtn" id="bxDip" title="Click a long bass bar first: strong sideways at the start, softer in the middle, strong again at the end">Picked: sideways, soft middle</button>
+    <button class="fxbtn" id="bxDirAuto" title="Back to the automatic direction">Picked: auto</button>
+    <button class="fxbtn" id="bxStop" title="Click a bass bar on the timeline first. From that hit on, only the 3D logo answers the bass">From the picked hit: only the 3D logo</button>
+    <button class="fxbtn" id="bxOnly" title="Click the bass bar(s) first (Shift+click for several). Texts, pictures and the background then animate only on these hits">Texts: only on the picked hits</button>
+    <button class="fxbtn" id="bxStopOff">Texts answer every hit again</button>
+    <div class="srow"><label>Tempo (BPM)</label><div class="sl"><input type="range" id="bxBpm" min="40" max="200" step="1" value="120" data-nosave="1"><output></output></div></div>
+    <button class="fxbtn" id="bxFill" title="Puts a dot on every beat, all along the video">Fill every beat</button>
+    <button class="fxbtn" id="bxClear">Clear all hits</button>
+  </div>
+  <div class="fxcard"><h3>Texture <small style="opacity:.5;font-weight:400">(no beat)</small></h3>
+    <p class="sub" style="margin:0 0 8px;font-size:11px;opacity:.6">Rough, grainy edges like Figma's Texture. Switch it on for everything at once - an element's own Texture settings (in its panel) win.</p>
+    <label class="pill plain"><span>Texture on</span><input type="checkbox" class="sw" id="texOn"></label>
+    <label class="pill plain"><span>3D logos</span><input type="checkbox" class="sw" id="texAll3d" checked></label>
+    <label class="pill plain"><span>Pictures &amp; texts</span><input type="checkbox" class="sw" id="texAllPics" checked></label>
+    <label class="pill plain" title="The photo or video in the background row"><span>Background photo / video</span><input type="checkbox" class="sw" id="texAllBg" checked></label>
+    <div class="srow"><label>Size X</label><div class="sl"><input type="range" id="texX" min="1" max="24" step="1" value="3"><output></output></div></div>
+    <div class="srow"><label>Size Y</label><div class="sl"><input type="range" id="texY" min="1" max="24" step="1" value="3"><output></output></div></div>
+    <div class="srow"><label>Radius</label><div class="sl"><input type="range" id="texR" min="0" max="40" step="1" value="7"><output></output></div></div>
+    <label class="pill plain"><span>Live (moving grain)</span><input type="checkbox" class="sw" id="texLive" checked></label>
+    <div class="srow" title="How fast the texture grain moves (100 % = the old speed)"><label>Speed</label><div class="sl"><input type="range" id="texSpeed" min="10" max="100" step="5" value="60"><output></output></div></div>
+  </div>
+</div>
+<div id="exportDock"><h5>Export project</h5><button id="xTest" title="Small, rough, fast - to check the music">Test</button><button id="xMov">MOV</button><button id="xMp4">MP4</button><button id="xGif">GIF</button></div>
+</div>
+<!-- Hidden settings. Nothing opens this panel; the code reads its values (colours, scene, export sizes). -->
+<aside id="drawer" hidden>
+  <h1>Settings</h1>
+  <p class="sub" id="diskNote" style="margin:4px 0 10px;font-size:12px"></p>
+  <button class="ghost" id="reset" style="margin-top:6px;font-size:12px">Start a new project</button>
+
+  <h2>Shape</h2>
+  <button class="ghost" id="viewReset" style="font-size:12px;margin:0 0 4px">Reset logo view (rotation / position / zoom)</button>
+  <div class="row"><label>Ignore specks</label><div class="sl"><input type="range" id="specks" min="0" max="60" value="6"><output></output></div></div>
+
+  <h2>Colour</h2>
+  <div class="row"><label>Mode</label><select id="cmode"><option value="orig">Original colours</option><option value="custom">Single colour</option></select></div>
+  <div class="row" id="kRow"><label>Colours</label><div class="sl"><input type="range" id="k" min="1" max="8" value="3"><output></output></div></div>
+  <div class="row" id="stepRow"><label>Layer relief</label><div class="sl"><input type="range" id="step" min="0" max="20" value="0"><output></output></div></div>
+  <div class="row" id="custRow" style="display:none"><label>Colour</label><input type="color" id="custom" value="#ff7a3d"></div>
+
+  <h2>Scene</h2>
+  <div class="row"><label>Background</label><input type="color" id="bgc" value="#0f1115"></div>
+  <div class="row"><label>SVG / text layers</label><div style="display:flex;gap:6px">
+    <button class="ghost" id="ovlUp" style="margin:0;width:auto;padding:6px 10px">Add SVG</button>
+    <button class="ghost" id="ovlClear" style="margin:0;width:auto;padding:6px 10px;display:none">Remove all</button></div>
+    <input type="file" id="ovlFile" accept="image/svg+xml,image/*" multiple hidden></div>
+  <div id="ovlList"></div>
+  <div id="ovlOpts" style="display:none">
+    <div class="row"><label>Selected width</label><div class="sl"><input type="range" id="ovlSize" data-nosave="1" min="5" max="150" step="0.5" value="100"><output></output></div></div>
+    <div class="row"><label>Selected opacity</label><div class="sl"><input type="range" id="ovlOp" data-nosave="1" min="0" max="100" value="100"><output></output></div></div>
+    <button class="ghost" id="ovlReset" style="font-size:12px;margin-top:8px">Reset position</button>
+  </div>
+  <div id="ovlBlinkWrap" style="display:none">
+    <label class="check" style="margin-top:12px"><input type="checkbox" id="ovlBlinkOn" checked> Texts blink in sync with the spin</label>
+    <div class="row"><label>Number of blinks</label><div class="sl"><input type="range" id="ovlBCount" min="1" max="12" value="5"><output></output></div></div>
+    <div class="row"><label>Blink speed</label><div class="sl"><input type="range" id="ovlBRate" min="0.5" max="8" step="0.5" value="2"><output></output></div></div>
+    <p class="sub" id="ovlBInfo" style="margin:6px 0 0;font-size:12px"></p>
+  </div>
+  <p class="sub" id="ovlHelp" style="margin:8px 0 0;font-size:12px;display:none">Text stays centred. Click a layer, drag it up / down · drag a corner or scroll over it to resize · drop more SVGs on the frame · ✦ in the list turns blinking on/off for that text.</p>
+  <label class="check" id="vidRevRow" style="margin-top:10px"><input type="checkbox" id="vidRev"> Reverse video (background only)</label>
+  <label class="check" id="vidReflRow" style="margin-top:10px"><input type="checkbox" id="vidReflect" checked> Reflect the background in the metal</label>
+  <h2>Lighting</h2>
+  <div class="row"><label>Environment</label><select id="env"><option value="strips">Chrome studio strips</option><option value="studio">Soft studio</option><option value="dark">Dark with highlights</option></select></div>
+  <div class="row"><label>Reflections</label><div class="sl"><input type="range" id="envI" min="0.2" max="3" step="0.1" value="1"><output></output></div></div>
+  <div class="row"><label>Key light</label><div class="sl"><input type="range" id="keyI" min="0" max="6" step="0.1" value="2.2"><output></output></div></div>
+  <div class="row"><label>Light angle</label><div class="sl"><input type="range" id="keyA" min="-180" max="180" step="5" value="25"><output></output></div></div>
+  <div class="row"><label>Light height</label><div class="sl"><input type="range" id="keyH" min="-4" max="10" step="0.5" value="4"><output></output></div></div>
+  <div class="row"><label>Light colour</label><input type="color" id="keyC" value="#ffffff"></div>
+
+  <h2>Noise</h2>
+  <label class="check" style="margin-top:10px"><input type="checkbox" id="noiseAnim" checked> Animate the grain</label>
+  <p class="sub" style="margin:6px 0 0;font-size:12px">Film grain over everything — video, texts and the logo. Black pauses stay clean.</p>
+
+  <h2 id="exportHead">Export</h2>
+  <p class="sub" id="exportNote" style="margin:10px 0 0;font-size:12px"></p>
+  <button class="ghost" id="openExports" style="font-size:12px;margin-top:6px;display:none">Open exports folder</button>
+  <label class="check" style="margin-top:12px"><input type="checkbox" id="tr" checked> Transparent background (PNG / video)</label>
+  <p class="sub" style="margin:10px 0 0;font-size:12px">Clips, 3D objects and texts are arranged on the timeline under the preview.</p>
+  <button class="ghost" id="eTest" style="background:#3a3a46;color:#fff;font-weight:600;margin-top:12px" title="A small, rough, fast copy with the music, only to check the sync">Test export - fast, low quality (with music)</button>
+  <button class="ghost" id="eAll" style="background:var(--acc2);color:#fff;font-weight:600;margin-top:12px">Export whole video — all frames (MOV)</button>
+  <p class="sub" style="margin:6px 0 0;font-size:12px">Renders every frame of the whole timeline at the full 30 fps (nothing skipped, however long) and saves one MOV. Uses the MOV type and height set below. Keep this tab in front while it renders.</p>
+  <div class="btns"><button id="eGlb">GLB</button><button id="eStl">STL</button><button id="ePng">PNG</button></div>
+  <button class="ghost" id="eVid" style="background:var(--acc2);color:#fff;font-weight:600">Record video (WebM)</button>
+  <div class="row"><label>GIF size (long side)</label><select id="gifSize"><option value="320">320 px</option><option value="480" selected>480 px</option><option value="640">640 px</option><option value="960">960 px</option></select></div>
+  <button class="ghost" id="eGif" style="background:var(--acc2);color:#fff;font-weight:600">Export GIF</button>
+  <div class="row"><label>MOV type</label><select id="movCodec"><option value="h264">H.264 (best quality, plays everywhere)</option><option value="prores">ProRes 422 HQ (for editing, large)</option></select></div>
+  <div class="row"><label>MOV size (long side)</label><select id="movH"><option value="640">640 px</option><option value="1920" selected>1920 px (best, H.264 only)</option><option value="2560">2560 px (H.264 only)</option></select></div>
+  <button class="ghost" id="eMov" style="background:var(--acc2);color:#fff;font-weight:600">Export MOV (opaque, 30 fps)</button>
+  <p class="sub" style="margin:6px 0 0;font-size:12px">The first MOV export downloads the encoder (~30 MB) once; it then runs in your browser.</p>
+  <p class="sub" style="margin-top:8px;font-size:12px">Video records the whole timeline in real time. Transparent WebM works in Chrome/Edge; drop it into editors that support alpha WebM.</p>
+</aside>
+<main>
+  <div id="stage">
+    <div id="view"></div>
+    <div id="status">Loading…</div>
+    <div id="hint">drag to turn the picked logo · Alt + drag turns the whole view · scroll to zoom · right-drag to pan</div>
+  </div>
+  <div id="tlResize" title="Drag to change the timeline height (double-click: back to automatic)"></div>
+  <div id="tlDock">
+    <div class="tlhead">
+      <button id="tlPlayBtn" title="Play / pause (Space)">▶</button><span id="tlClock">0:00</span>
+      <button id="tlUndo" title="Undo (⌘Z / Ctrl+Z)">↶</button><button id="tlRedo" title="Redo (⇧⌘Z / Ctrl+Y)">↷</button>
+      <span class="sp"></span>
+      <label id="tlTotalWrap" title="Length of the whole video. Changing it stretches or squeezes every clip.">total: <input type="number" id="tlLen" data-nosave="1" min="1" max="600" step="any"> seconds</label>
+      <span class="sp"></span>
+      <button id="tlAddMedia">+ Media</button><button id="tlAddType" title="Type text: Helvetica, you can edit the words any time">+ Text</button><button id="tlAddText" title="An SVG / image on top of the video">+ SVG</button><button id="tlAddAudio">+ Audio</button><button id="tlAddColor" title="A colour in the background row, from the playhead">+ BG color</button><button id="tlAddBgPhoto" title="A photo in the background row, from the playhead">+ BG photo</button><button id="tlCapture" title="Save how every picture, text and 3D object looks right now as a keyframe at the playhead">+ Capture</button><button id="tlAddBlack" title="Black pause after the selected clip">+ Black</button><button id="tlDel" title="Remove what is selected (Delete)">✕</button>
+      <input type="range" id="tlZoom" data-nosave="1" min="1" max="8" step="0.25" value="1" title="Zoom the timeline">
+      <input type="file" id="audFile" accept="audio/*" hidden><input type="file" id="bgFile" accept="image/*" hidden>
+    </div>
+    <div id="tlScroll">
+      <div class="tlcanvas" id="tlCanvas">
+        <div class="tlruler" id="tlRuler"></div>
+        <div class="tltitles" id="tlFront"></div>
+        <div id="tlObjects"></div>
+        <div class="tltitles" id="tlTitles"></div>
+        <div class="tlmain" id="tlBar"></div>
+        <div class="tlbg" id="tlBgRow"></div>
+        <div class="tlbass" id="tlBass"></div>
+        <div class="tlaudio" id="tlAudio">♪ Drop a sound track here (WAV, MP3 …)</div>
+        <div class="tltrim" id="tlTrim" style="display:none"></div>
+        <div id="tlFade" style="display:none;gap:14px;align-items:center;margin-top:5px;color:#aaa;font-size:12px">
+          <label>Fade in <input type="number" id="fadeIn" data-nosave="1" min="0" max="30" step="0.1" value="1" style="width:56px"> s</label>
+          <label>Fade out <input type="number" id="fadeOut" data-nosave="1" min="0" max="30" step="0.1" value="1" style="width:56px"> s</label>
+          <span style="color:#777">at the start and the end of the whole video</span></div>
+        <div id="tlHeadLine"></div>
+      </div>
+    </div>
+  </div>
+</main>
+<div id="lineupPanel">
+  <h2>Lineup</h2>
+  <p class="luhint">Change the words, press Export. Words in { } come out small.</p>
+  <div id="luRows"></div>
+  <div class="luplay"><button id="luPlay">▶ Play</button><input type="range" id="luSeek" min="0" max="22.8" step="0.05" value="0"></div>
+  <button id="luExport">Export video (MOV)</button>
+  <p id="luNote"></p>
+  <button id="luReset" class="luquiet">Put the original words back</button>
+</div>
+</div>
+
+<div class="screen" id="start">
+  <button id="startBtn" title="Choose images or videos">+</button>
+  <p>Drop an Image<br>or a video</p>
+  <button id="startEmpty">or start with an empty canvas</button>
+  <button id="startProjects" hidden>Open a saved project</button>
+</div>
+<div id="projList" hidden><div class="pbox"><h3>My projects</h3><div id="projRows"></div><button id="projClose">Close</button></div></div>
+<div class="screen" id="ratio">
+  <div class="rside">
+    <h2>What would you like to do?</h2>
+    <div class="cards">
+      <button class="card" id="cardLogo"><i>✦</i><b>Make a 3D motion logo</b><span>Pick a premade element or upload your SVG / PNG</span><em></em></button>
+      <div class="card" id="cardTextBox">
+        <button id="cardText"><i>T</i><b>Add text</b><span>Type it, or upload your own SVG lettering</span><em></em></button>
+        <form id="textForm" hidden>
+          <input id="textValue" data-nosave="1" maxlength="40" placeholder="Your text" autocomplete="off">
+          <input type="color" id="textColor" data-nosave="1" value="#ffffff" title="Text colour">
+          <button type="submit">Add</button>
+          <button type="button" id="textUpload">Upload SVG instead</button>
+        </form>
+      </div>
+      <button class="card" id="cardMusic"><i>♪</i><b>Add music</b><span>WAV, MP3 and other sound files</span><em></em></button>
+    </div>
+  </div>
+  <div id="rStage">
+    <canvas id="rBg" width="160" height="120"></canvas>
+    <div class="rview"><canvas id="rPrev"></canvas><button class="rnav" id="rPrevBtn">‹</button><button class="rnav" id="rNextBtn">›</button></div>
+    <div id="rThumbs"></div>
+    <div class="ratios">
+      <button class="ropt" data-r="1:1">Square</button><button class="ropt" data-r="16:9">Horizontal</button><button class="ropt" data-r="9:16">Instagram reel</button><button class="ropt" data-r="21:9">Ultra movie</button>
+    </div>
+    <button id="rContinue">Open the editor</button>
+  </div>
+</div>
+<input type="file" id="mediaFile" accept="image/*,video/*" multiple hidden>
+
+<img id="brand" src="logo.svg" alt="" onload="document.body.classList.add('haslogo')">
+
+<script>
+// studio.html?reset=1 (the server's /open/<project> link): start from an empty browser copy so the page loads the project from the server
+(function(){ if (!/[?&]reset=1/.test(location.search)) return;
+  try { Object.keys(localStorage).filter(function(k){ return k.indexOf('logo3d.studio.') === 0; }).forEach(function(k){ localStorage.removeItem(k); }); } catch (e) {}
+  history.replaceState(null, '', location.pathname);
+})();
+</script>
+<script type="importmap">
+{"imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+}}
+</script>
+<script type="module">
+const LINEUP = document.documentElement.classList.contains('lineup');
+const L = LINEUP ? await import('./lineup.js') : null;
+if (L) await L.boot();
+await import('./studio.js');
+if (L) L.ui();
+</script>
+</body>
+</html>
